@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make · Do · Go</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --ink: #0f0f0e;
+  --ink-mid: #4a4a46;
+  --ink-soft: #9a9a94;
+  --line: #e2e2dc;
+  --line-strong: #c8c8c0;
+  --make: #8b2635;
+  --do: #1a3a5c;
+  --go: #1a4a2e;
+  --accent: #b8860b;
+  --correct: #1a4a2e;
+  --wrong: #8b2635;
+  --r: 2px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HEADER */
+.header {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 72px 48px 56px;
+  border-bottom: 1px solid var(--line);
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 300;
+  margin-bottom: 28px;
+}
+.main-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: clamp(56px, 9vw, 92px);
+  line-height: 0.9;
+  letter-spacing: -2px;
+  color: var(--ink);
+  margin-bottom: 36px;
+}
+.main-title .sep { color: var(--ink-soft); font-weight: 300; }
+
+.hfields { display: flex; gap: 40px; flex-wrap: wrap; }
+.hf { display: flex; flex-direction: column; gap: 6px; }
+.hf-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-soft); font-weight: 400; }
+.hf-input {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 400; font-style: italic;
+  background: transparent; border: none;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink); outline: none; width: 200px; padding: 4px 0;
+  transition: border-color .2s;
+}
+.hf-input:focus { border-color: var(--ink); }
+.hf-input::placeholder { color: var(--line-strong); }
+
+/* PROGRESS */
+.prog-wrap {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(250,250,248,.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.prog-inner {
+  max-width: 760px; margin: 0 auto;
+  padding: 0 48px; height: 48px;
+  display: flex; align-items: center; gap: 20px;
+}
+.prog-text { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); white-space: nowrap; font-weight: 400; }
+.prog-track { flex: 1; height: 1px; background: var(--line-strong); position: relative; }
+.prog-fill { position: absolute; left:0; top:0; bottom:0; background: var(--ink); transition: width .5s cubic-bezier(.4,0,.2,1); width: 0%; }
+
+/* MAIN */
+main { max-width: 760px; margin: 0 auto; padding: 0 48px 80px; }
+
+/* TASK */
+.task {
+  padding: 56px 0;
+  border-bottom: 1px solid var(--line);
+  opacity: 0; transform: translateY(16px);
+  animation: up .5s forwards;
+}
+.task:nth-child(1){animation-delay:.06s}
+.task:nth-child(2){animation-delay:.12s}
+.task:nth-child(3){animation-delay:.18s}
+.task:nth-child(4){animation-delay:.24s}
+.task:nth-child(5){animation-delay:.30s}
+@keyframes up { to { opacity:1; transform:translateY(0); } }
+
+.task-head { display: grid; grid-template-columns: 48px 1fr; gap: 0 24px; margin-bottom: 32px; }
+.task-n { font-family: 'Cormorant Garamond', serif; font-size: 11px; color: var(--ink-soft); letter-spacing: 1px; text-align: right; padding-top: 4px; }
+.bloom-pill {
+  display: inline-block; font-size: 9px; letter-spacing: 2.5px;
+  text-transform: uppercase; font-weight: 400; color: var(--ink-soft);
+  border: 1px solid var(--line-strong); padding: 3px 10px; border-radius: 20px; margin-bottom: 10px;
+}
+.task-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; line-height: 1.15; color: var(--ink); margin-bottom: 8px; }
+.task-instr { font-size: 13px; color: var(--ink-mid); line-height: 1.6; font-weight: 300; }
+.task-instr .uk { color: var(--ink-soft); font-style: italic; }
+.task-body { grid-column: 2; margin-top: 28px; }
+
+/* REF BOX */
+.ref {
+  border: 1px solid var(--line); border-radius: var(--r);
+  padding: 20px 24px; margin-bottom: 32px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;
+  background: var(--surface);
+}
+.ref-v { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; font-weight: 500; margin-bottom: 10px; }
+.ref-v.mk { color: var(--make); }
+.ref-v.dv { color: var(--do); }
+.ref-v.gv { color: var(--go); }
+.ref-list { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--ink-mid); line-height: 1.8; font-style: italic; }
+
+/* T1 */
+.t1-row { display:flex; align-items:center; gap:16px; padding:13px 0; border-bottom:1px solid var(--line); }
+.t1-row:last-child { border-bottom:none; }
+.t1-n { font-family:'Cormorant Garamond',serif; font-size:12px; color:var(--ink-soft); width:20px; flex-shrink:0; font-style:italic; }
+.t1-ph { font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; flex:1; }
+.t1-btns { display:flex; gap:6px; }
+.vbtn {
+  font-family:'Jost',sans-serif; font-size:9px; letter-spacing:2px; font-weight:500; text-transform:uppercase;
+  padding:6px 14px; border-radius:1px; border:1px solid; background:transparent; cursor:pointer; transition:all .18s;
+}
+.vbtn.mk { border-color:var(--make); color:var(--make); }
+.vbtn.dv { border-color:var(--do);   color:var(--do); }
+.vbtn.gv { border-color:var(--go);   color:var(--go); }
+.vbtn.mk:hover,.vbtn.mk.sel { background:var(--make); color:#fff; }
+.vbtn.dv:hover,.vbtn.dv.sel { background:var(--do);   color:#fff; }
+.vbtn.gv:hover,.vbtn.gv.sel { background:var(--go);   color:#fff; }
+.vbtn.v-ok  { box-shadow:0 0 0 2px var(--correct); }
+.vbtn.v-err { box-shadow:0 0 0 2px var(--wrong); opacity:.5; }
+
+/* T2 */
+.t2-row {
+  display:flex; align-items:baseline; gap:10px; padding:13px 0; border-bottom:1px solid var(--line); flex-wrap:wrap;
+  font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; line-height:1.6;
+}
+.t2-row:last-child { border-bottom:none; }
+.t2-n { font-size:12px; color:var(--ink-soft); width:20px; flex-shrink:0; font-style:normal; }
+.cbtn {
+  font-family:'Jost',sans-serif; font-size:9px; letter-spacing:2px; font-weight:500; text-transform:uppercase;
+  padding:5px 13px; border:1px solid var(--line-strong); border-radius:1px;
+  background:transparent; color:var(--ink-mid); cursor:pointer; transition:all .18s; font-style:normal;
+}
+.cbtn:hover { border-color:var(--ink); color:var(--ink); }
+.cbtn.sel    { background:var(--ink); color:#fff; border-color:var(--ink); }
+.cbtn.c-ok   { background:var(--correct); color:#fff; border-color:var(--correct); }
+.cbtn.c-err  { background:var(--wrong);   color:#fff; border-color:var(--wrong); opacity:.6; }
+.cbtn.c-miss { background:var(--correct); color:#fff; border-color:var(--correct); opacity:.4; }
+
+/* T3 */
+.t3-row {
+  display:flex; align-items:baseline; gap:6px; padding:13px 0; border-bottom:1px solid var(--line); flex-wrap:wrap;
+  font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; line-height:1.6;
+}
+.t3-row:last-child { border-bottom:none; }
+.t3-n { font-size:12px; color:var(--ink-soft); width:20px; flex-shrink:0; font-style:normal; }
+.ginput {
+  font-family:'Jost',sans-serif; font-size:11px; font-weight:500; letter-spacing:2px; text-transform:uppercase; font-style:normal;
+  width:78px; text-align:center; background:transparent; border:none;
+  border-bottom:1.5px solid var(--ink); outline:none; padding:2px 4px; color:var(--ink); transition:border-color .2s, color .2s;
+}
+.ginput:focus { border-color:var(--accent); color:var(--accent); }
+.ginput.g-ok  { border-color:var(--correct); color:var(--correct); }
+.ginput.g-err { border-color:var(--wrong);   color:var(--wrong); }
+
+/* T4 */
+.t4-block { padding:16px 0; border-bottom:1px solid var(--line); }
+.t4-block:last-child { border-bottom:none; }
+.t4-sent { font-family:'Cormorant Garamond',serif; font-size:17px; font-style:italic; color:var(--ink-mid); margin-bottom:10px; line-height:1.5; }
+.t4-sent .ew { text-decoration:underline; text-decoration-style:wavy; text-decoration-color:var(--wrong); color:var(--ink); }
+.cinput {
+  width:100%; font-family:'Cormorant Garamond',serif; font-size:17px; font-style:italic;
+  background:transparent; border:none; border-bottom:1px solid var(--line-strong);
+  outline:none; padding:4px 0; color:var(--ink); transition:border-color .2s;
+}
+.cinput:focus { border-color:var(--accent); }
+.cinput::placeholder { color:var(--line-strong); font-style:italic; }
+.cinput.c-ok  { border-color:var(--correct); color:var(--correct); }
+.cinput.c-err { border-color:var(--wrong);   color:var(--wrong); }
+
+/* T5 SORT */
+.sort-bank { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px; padding-bottom:24px; border-bottom:1px solid var(--line); }
+.schip {
+  font-family:'Cormorant Garamond',serif; font-size:15px; font-style:italic;
+  padding:5px 16px; border:1px solid var(--line-strong); border-radius:1px;
+  background:var(--surface); cursor:pointer; color:var(--ink); transition:all .18s; user-select:none;
+}
+.schip:hover { border-color:var(--ink); background:var(--ink); color:#fff; }
+.schip.placed { opacity:.2; pointer-events:none; }
+
+.sort-cols { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:28px; }
+.scol { border:1px solid var(--line); border-radius:var(--r); padding:16px; min-height:120px; background:var(--surface); }
+.scol-h { font-size:9px; letter-spacing:3px; text-transform:uppercase; font-weight:500; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.scol-h.mk { color:var(--make); border-color:var(--make); }
+.scol-h.dv { color:var(--do);   border-color:var(--do); }
+.scol-h.gv { color:var(--go);   border-color:var(--go); }
+.splaced { display:flex; flex-direction:column; gap:6px; min-height:40px; }
+.spchip {
+  font-family:'Cormorant Garamond',serif; font-size:14px; font-style:italic;
+  padding:4px 10px; border-radius:1px; color:#fff; cursor:pointer; transition:opacity .15s; display:inline-block;
+}
+.spchip:hover { opacity:.7; }
+.spchip.mk { background:var(--make); }
+.spchip.dv { background:var(--do); }
+.spchip.gv { background:var(--go); }
+.spchip.p-ok  { outline:1.5px solid var(--correct); outline-offset:1px; }
+.spchip.p-err { outline:1.5px solid var(--wrong);   outline-offset:1px; opacity:.5; }
+
+/* FREE WRITE */
+.fw-prompt { font-size:13px; font-weight:400; color:var(--ink-mid); margin-bottom:10px; line-height:1.6; }
+.fw-prompt strong { font-family:'Cormorant Garamond',serif; font-size:16px; font-weight:600; font-style:italic; color:var(--ink); }
+.free-ta {
+  width:100%; min-height:72px;
+  font-family:'Cormorant Garamond',serif; font-size:16px; font-style:italic; font-weight:400;
+  background:transparent; border:1px solid var(--line); border-radius:var(--r);
+  padding:14px 16px; outline:none; resize:vertical; color:var(--ink); line-height:1.7;
+  transition:border-color .2s;
+}
+.free-ta:focus { border-color:var(--ink-mid); }
+.free-ta::placeholder { color:var(--line-strong); }
+
+/* CHECK BTN */
+.check-wrap { margin-top:32px; }
+.check-btn {
+  font-family:'Jost',sans-serif; font-size:9px; letter-spacing:3px; text-transform:uppercase; font-weight:400;
+  background:var(--ink); color:#fff; border:none; padding:13px 32px; border-radius:1px; cursor:pointer; transition:all .2s;
+}
+.check-btn:hover { background:var(--ink-mid); transform:translateY(-1px); }
+.check-btn:active { transform:translateY(0); }
+
+/* FEEDBACK */
+.feedback { display:none; margin-top:24px; padding:24px; border-radius:var(--r); border-left:2px solid; animation:fin .3s ease; }
+.feedback.show { display:block; }
+@keyframes fin { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+.feedback.f-ok  { background:#f5fbf6; border-color:var(--correct); }
+.feedback.f-err { background:#fdf8f3; border-color:var(--accent); }
+.fb-score { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:400; margin-bottom:14px; }
+.feedback.f-ok  .fb-score { color:var(--correct); }
+.feedback.f-err .fb-score { color:var(--accent); }
+.fb-list { list-style:none; }
+.fb-item { padding:10px 0; border-bottom:1px solid var(--line); font-size:13px; line-height:1.6; }
+.fb-item:last-child { border-bottom:none; }
+.fb-l { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15px; color:var(--wrong); }
+.fb-a { color:var(--correct); font-weight:500; font-size:11px; letter-spacing:1px; text-transform:uppercase; }
+.fb-t { display:block; margin-top:3px; color:var(--ink-soft); font-style:italic; font-size:12px; }
+
+/* FINAL */
+.final { margin:64px 0 0; padding:64px 0; border-top:1px solid var(--line-strong); text-align:center; display:none; }
+.final-ey { font-size:9px; letter-spacing:4px; text-transform:uppercase; color:var(--ink-soft); margin-bottom:20px; font-weight:400; }
+.final-num { font-family:'Cormorant Garamond',serif; font-size:96px; font-weight:300; line-height:1; color:var(--ink); letter-spacing:-4px; }
+.final-num sub { font-size:40px; vertical-align:baseline; color:var(--ink-soft); letter-spacing:-1px; }
+.final-msg { margin-top:20px; font-family:'Cormorant Garamond',serif; font-size:20px; font-style:italic; color:var(--ink-mid); font-weight:300; }
+
+/* PICKER */
+.cpicker {
+  position:fixed; background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--r);
+  padding:6px; display:none; gap:4px; z-index:999; box-shadow:0 8px 32px rgba(0,0,0,.1);
+}
+.cpbtn {
+  font-family:'Jost',sans-serif; font-size:9px; letter-spacing:2px; font-weight:500; text-transform:uppercase;
+  padding:8px 14px; border:none; border-radius:1px; cursor:pointer; color:#fff; transition:opacity .15s;
+}
+.cpbtn:hover { opacity:.8; }
+
+@media (max-width:600px) {
+  .header, main { padding-left:24px; padding-right:24px; }
+  .prog-inner { padding:0 24px; }
+  .sort-cols { grid-template-columns:1fr; }
+  .ref { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">A1 – A2 &nbsp;·&nbsp; Verb Collocations &nbsp;·&nbsp; Домашнє завдання</div>
+  <h1 class="main-title">Make<span class="sep"> · </span>Do<span class="sep"> · </span>Go</h1>
+  <div class="hfields">
+    <div class="hf"><span class="hf-label">Name</span><input class="hf-input" type="text" placeholder="your name"></div>
+    <div class="hf"><span class="hf-label">Date</span><input class="hf-input" type="text" placeholder="today's date"></div>
+  </div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-inner">
+    <span class="prog-text" id="progT">0 of 5 checked</span>
+    <div class="prog-track"><div class="prog-fill" id="progF"></div></div>
+  </div>
+</div>
+
+<main>
+
+<div class="task">
+  <div class="task-head">
+    <div class="task-n">01</div>
+    <div>
+      <div class="bloom-pill">Remember · Узнавання</div>
+      <div class="task-title">Sort the verb</div>
+      <div class="task-instr">Click <em>Make</em>, <em>Do</em> or <em>Go</em> for each phrase. <span class="uk">· Натисни правильне дієслово біля кожної фрази.</span></div>
+    </div>
+  </div>
+  <div class="task-body">
+    <div class="ref">
+      <div><div class="ref-v mk">Make</div><div class="ref-list">a mistake · a plan · friends<br>money · breakfast · a list · noise</div></div>
+      <div><div class="ref-v dv">Do</div><div class="ref-list">homework · exercise<br>the dishes · shopping<br>a course · nothing</div></div>
+      <div><div class="ref-v gv">Go</div><div class="ref-list">swimming · running<br>shopping · for a walk<br>to school</div></div>
+    </div>
+    <div id="t1"></div>
+  </div>
+  <div class="check-wrap"><button class="check-btn" onclick="chk1()">Check answers</button></div>
+  <div class="feedback" id="fb1"></div>
+</div>
+
+<div class="task">
+  <div class="task-head">
+    <div class="task-n">02</div>
+    <div>
+      <div class="bloom-pill">Understand · Розуміння</div>
+      <div class="task-title">Choose the correct verb</div>
+      <div class="task-instr">Click the correct verb in each sentence. <span class="uk">· Клікни на правильне дієслово.</span></div>
+    </div>
+  </div>
+  <div class="task-body" id="t2"></div>
+  <div class="check-wrap"><button class="check-btn" onclick="chk2()">Check answers</button></div>
+  <div class="feedback" id="fb2"></div>
+</div>
+
+<div class="task">
+  <div class="task-head">
+    <div class="task-n">03</div>
+    <div>
+      <div class="bloom-pill">Apply · Застосування</div>
+      <div class="task-title">Fill in the gaps</div>
+      <div class="task-instr">Type <em>Make</em>, <em>Do</em> or <em>Go</em> in each gap. <span class="uk">· Введи правильне дієслово у кожен пропуск.</span></div>
+    </div>
+  </div>
+  <div class="task-body" id="t3"></div>
+  <div class="check-wrap"><button class="check-btn" onclick="chk3()">Check answers</button></div>
+  <div class="feedback" id="fb3"></div>
+</div>
+
+<div class="task">
+  <div class="task-head">
+    <div class="task-n">04</div>
+    <div>
+      <div class="bloom-pill">Apply · Виправ помилку</div>
+      <div class="task-title">Correct the mistake</div>
+      <div class="task-instr">Each sentence has one wrong verb. Write the correct sentence below it. <span class="uk">· У кожному реченні одне неправильне дієслово.</span></div>
+    </div>
+  </div>
+  <div class="task-body" id="t4"></div>
+  <div class="check-wrap"><button class="check-btn" onclick="chk4()">Check answers</button></div>
+  <div class="feedback" id="fb4"></div>
+</div>
+
+<div class="task">
+  <div class="task-head">
+    <div class="task-n">05</div>
+    <div>
+      <div class="bloom-pill">Analyse · Аналіз</div>
+      <div class="task-title">Sort &amp; reflect</div>
+      <div class="task-instr">Click each word to place it in the right column. Then explain the difference. <span class="uk">· Клікай слова щоб розсортувати, потім поясни різницю.</span></div>
+    </div>
+  </div>
+  <div class="task-body">
+    <div class="sort-bank" id="bank"></div>
+    <div class="sort-cols">
+      <div class="scol"><div class="scol-h mk">Make</div><div class="splaced" id="col-make" onclick="rmChip(event)"></div></div>
+      <div class="scol"><div class="scol-h dv">Do</div><div class="splaced" id="col-do" onclick="rmChip(event)"></div></div>
+      <div class="scol"><div class="scol-h gv">Go + -ing</div><div class="splaced" id="col-go" onclick="rmChip(event)"></div></div>
+    </div>
+    <div>
+      <div class="fw-prompt">Can you explain the difference between <strong>Make</strong> and <strong>Do</strong>?</div>
+      <textarea class="free-ta" id="t5exp" placeholder="Write in English or Ukrainian…"></textarea>
+    </div>
+  </div>
+  <div class="check-wrap"><button class="check-btn" onclick="chk5()">Check answers</button></div>
+  <div class="feedback" id="fb5"></div>
+</div>
+
+<div class="final" id="fin">
+  <div class="final-ey">All tasks complete · Всі завдання виконано</div>
+  <div class="final-num" id="finN">5<sub>/5</sub></div>
+  <div class="final-msg" id="finM"></div>
+</div>
+
+</main>
+
+<div class="cpicker" id="picker">
+  <button class="cpbtn" style="background:var(--make)" onclick="place('make')">Make</button>
+  <button class="cpbtn" style="background:var(--do)"   onclick="place('do')">Do</button>
+  <button class="cpbtn" style="background:var(--go)"   onclick="place('go')">Go</button>
+</div>
+
+<script>
+const D1=[
+  {p:"a mistake",a:"make",t:"MAKE — для результатів думки: mistake, plan, decision."},
+  {p:"homework",a:"do",t:"DO — для задач і обов'язків: homework, exercise, dishes."},
+  {p:"swimming",a:"go",t:"GO + -ing — для спортивних та активних занять."},
+  {p:"noise",a:"make",t:"MAKE noise, MAKE a mess — ненавмисні результати."},
+  {p:"the dishes",a:"do",t:"DO the dishes / DO the cleaning — домашні справи."},
+  {p:"running",a:"go",t:"GO + -ing: go running, go swimming, go shopping."},
+  {p:"friends",a:"make",t:"MAKE friends — усталений вираз, не DO friends."},
+  {p:"nothing",a:"do",t:"DO nothing — DO описує дії або їх відсутність."},
+  {p:"a course",a:"do",t:"DO a course / DO a degree — навчання."},
+  {p:"a plan",a:"make",t:"MAKE a plan / MAKE a list — творення та організація."},
+  {p:"breakfast",a:"make",t:"MAKE breakfast / lunch / dinner — приготування їжі."},
+  {p:"a list",a:"make",t:"MAKE a list — створення чогось нового."},
+];
+const D2=[
+  {pre:"Every morning I",opts:["make","do"],a:"make",post:"breakfast for my family.",t:"MAKE breakfast/lunch/dinner — завжди з їжею."},
+  {pre:"My son has to",opts:["make","do"],a:"do",post:"his homework before dinner.",t:"DO homework — навчальні задачі."},
+  {pre:"She loves to",opts:["go","do"],a:"go",post:"swimming on weekends.",t:"GO + -ing для активного відпочинку."},
+  {pre:"Please don't",opts:["make","do"],a:"make",post:"noise — the baby is sleeping!",t:"MAKE noise — результат дії."},
+  {pre:"We always",opts:["do","make"],a:"do",post:"the dishes together.",t:"DO the dishes — домашні справи."},
+  {pre:"I need to",opts:["make","do"],a:"make",post:"a decision about my new job.",t:"MAKE a decision — результат мислення."},
+  {pre:"They",opts:["go","make"],a:"go",post:"running every morning.",t:"GO running — фізична активність."},
+  {pre:"He wants to",opts:["do","make"],a:"do",post:"a language course this year.",t:"DO a course — навчання."},
+  {pre:"Let's",opts:["make","do"],a:"make",post:"a list before we go shopping.",t:"MAKE a list — творення."},
+  {pre:"On Sundays we just",opts:["do","go"],a:"do",post:"nothing and relax.",t:"DO nothing — відсутність дії."},
+];
+const D3=[
+  {parts:["I always "," a list before I go to the supermarket."],a:"make",t:"MAKE a list — створити щось."},
+  {parts:["Do you want to "," jogging with me tomorrow?"],a:"go",t:"GO jogging / GO + -ing — спорт."},
+  {parts:["She needs to "," the dishes — it's her turn."],a:"do",t:"DO the dishes — домашні справи."},
+  {parts:["Let's "," a plan for the weekend."],a:"make",t:"MAKE a plan — планування."},
+  {parts:["He is very shy, so it's hard for him to "," friends."],a:"make",t:"MAKE friends — усталений вираз."},
+  {parts:["The children "," a lot of noise during the game."],a:"make",t:"MAKE noise — результат дії."},
+  {parts:["My sister is "," a yoga course at the gym."],a:"doing",t:"DO a course — освіта. (Present Continuous: doing)"},
+  {parts:["We "," shopping every Saturday morning."],a:"go",t:"GO shopping — активне заняття."},
+  {parts:["I don't want to "," a mistake on the exam."],a:"make",t:"MAKE a mistake."},
+  {parts:["On holidays, I love to "," nothing all day!"],a:"do",t:"DO nothing — нічого не робити."},
+];
+const D4=[
+  {s:"Every day I do breakfast for my kids.",ew:"do",c:"Every day I make breakfast for my kids.",t:"Їжу готуємо з MAKE, не DO."},
+  {s:"Let's make swimming this afternoon.",ew:"make",c:"Let's go swimming this afternoon.",t:"Для активних занять — GO + -ing."},
+  {s:"She does a lot of noise when she sings.",ew:"does",c:"She makes a lot of noise when she sings.",t:"MAKE noise — завжди так."},
+  {s:"I need to go a decision soon.",ew:"go",c:"I need to make a decision soon.",t:"MAKE a decision — приймати рішення."},
+  {s:"He makes running every morning before work.",ew:"makes",c:"He goes running every morning before work.",t:"GO running — фізична активність."},
+  {s:"We always make homework together.",ew:"make",c:"We always do homework together.",t:"DO homework — завжди DO для навчання."},
+  {s:"I want to go friends at my new school.",ew:"go",c:"I want to make friends at my new school.",t:"MAKE friends — усталений вираз."},
+  {s:"Can you do me a favour and do the shopping?",ew:null,c:"Can you do me a favour and do the shopping?",t:"Це речення правильне! DO someone a favour + DO the shopping."},
+];
+const D5=[
+  {w:"a mistake",a:"make"},{w:"homework",a:"do"},{w:"swimming",a:"go"},
+  {w:"noise",a:"make"},{w:"the dishes",a:"do"},{w:"running",a:"go"},
+  {w:"friends",a:"make"},{w:"nothing",a:"do"},{w:"a course",a:"do"},
+  {w:"a plan",a:"make"},{w:"breakfast",a:"make"},{w:"shopping",a:"go"},
+];
+
+// ── RENDER ──────────────────────────────────────────────────────────────────
+function R1(){
+  const c=document.getElementById('t1');
+  D1.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='t1-row';
+    r.innerHTML=`<span class="t1-n">${i+1}</span><span class="t1-ph">${d.p}</span>
+    <div class="t1-btns">
+      <button class="vbtn mk" data-i="${i}" data-v="make" onclick="s1(${i},'make')">Make</button>
+      <button class="vbtn dv" data-i="${i}" data-v="do"   onclick="s1(${i},'do')">Do</button>
+      <button class="vbtn gv" data-i="${i}" data-v="go"   onclick="s1(${i},'go')">Go</button>
+    </div>`;
+    c.appendChild(r);
+  });
+}
+function R2(){
+  const c=document.getElementById('t2');
+  D2.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='t2-row';
+    const btns=d.opts.map(v=>`<button class="cbtn" data-i="${i}" data-v="${v}" onclick="s2(${i},'${v}')">${v}</button>`).join('');
+    r.innerHTML=`<span class="t2-n">${i+1}</span><span>${d.pre}</span>${btns}<span>${d.post}</span>`;
+    c.appendChild(r);
+  });
+}
+function R3(){
+  const c=document.getElementById('t3');
+  D3.forEach((d,i)=>{
+    const r=document.createElement('div'); r.className='t3-row';
+    r.innerHTML=`<span class="t3-n">${i+1}</span><span>${d.parts[0]}</span><input class="ginput" id="g${i}" placeholder="…" autocomplete="off"><span>${d.parts[1]}</span>`;
+    c.appendChild(r);
+  });
+}
+function R4(){
+  const c=document.getElementById('t4');
+  D4.forEach((d,i)=>{
+    const w=document.createElement('div'); w.className='t4-block';
+    const sh=d.ew?d.s.replace(d.ew,`<span class="ew">${d.ew}</span>`):d.s;
+    w.innerHTML=`<div class="t4-sent">${i+1}. ${sh}</div><input class="cinput" id="c${i}" placeholder="Write the correct sentence…" autocomplete="off">`;
+    c.appendChild(w);
+  });
+}
+function R5(){
+  const c=document.getElementById('bank');
+  D5.forEach((d,i)=>{
+    const ch=document.createElement('div'); ch.className='schip'; ch.id=`sc${i}`; ch.textContent=d.w;
+    ch.onclick=()=>openP(i,ch);
+    c.appendChild(ch);
+  });
+}
+
+// ── INTERACTION ─────────────────────────────────────────────────────────────
+const sel1={}, sel2={};
+function s1(i,v){ document.querySelectorAll(`[data-i="${i}"].vbtn`).forEach(b=>b.classList.remove('sel')); document.querySelector(`[data-i="${i}"][data-v="${v}"]`).classList.add('sel'); sel1[i]=v; }
+function s2(i,v){ document.querySelectorAll(`[data-i="${i}"].cbtn`).forEach(b=>b.classList.remove('sel')); document.querySelector(`[data-i="${i}"][data-v="${v}"]`).classList.add('sel'); sel2[i]=v; }
+
+let pIdx=null;
+function openP(i,el){
+  if(el.classList.contains('placed'))return;
+  pIdx=i;
+  const pk=document.getElementById('picker');
+  const r=el.getBoundingClientRect();
+  pk.style.top=(r.bottom+6+window.scrollY)+'px';
+  pk.style.left=r.left+'px';
+  pk.style.display='flex';
+  setTimeout(()=>document.addEventListener('click',()=>{pk.style.display='none';},{once:true}),10);
+}
+function place(col){
+  if(pIdx===null)return;
+  document.getElementById(`sc${pIdx}`).classList.add('placed');
+  const ce=document.getElementById(`col-${col}`);
+  const sp=document.createElement('span');
+  sp.className=`spchip ${col}`; sp.dataset.idx=pIdx; sp.dataset.col=col;
+  sp.textContent=D5[pIdx].w; sp.title='Click to remove';
+  ce.appendChild(sp);
+  document.getElementById('picker').style.display='none'; pIdx=null;
+}
+function rmChip(e){
+  const ch=e.target.closest('.spchip'); if(!ch)return;
+  document.getElementById(`sc${ch.dataset.idx}`).classList.remove('placed'); ch.remove();
+}
+
+// ── CHECK ────────────────────────────────────────────────────────────────────
+const done=new Set();
+function upProg(){ document.getElementById('progF').style.width=(done.size/5*100)+'%'; document.getElementById('progT').textContent=`${done.size} of 5 checked`; }
+function showFB(id,ok,total,errs){
+  const el=document.getElementById(id);
+  const cls=errs.length===0?'f-ok':'f-err';
+  let h=`<div class="fb-score">${ok} / ${total}${errs.length===0?' — Perfect.':''}</div>`;
+  if(errs.length){
+    h+='<ul class="fb-list">';
+    errs.forEach(e=>{h+=`<li class="fb-item"><span class="fb-l">${e.l}</span> &nbsp;→&nbsp; <span class="fb-a">${e.a}</span>${e.t?`<span class="fb-t">— ${e.t}</span>`:''}</li>`;});
+    h+='</ul>';
+  }
+  el.className=`feedback show ${cls}`; el.innerHTML=h;
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function chk1(){
+  let ok=0,err=[];
+  D1.forEach((d,i)=>{
+    const v=sel1[i];
+    document.querySelectorAll(`[data-i="${i}"].vbtn`).forEach(b=>b.classList.remove('v-ok','v-err'));
+    if(v===d.a){ok++;document.querySelector(`[data-i="${i}"][data-v="${v}"]`).classList.add('v-ok');}
+    else{if(v)document.querySelector(`[data-i="${i}"][data-v="${v}"]`).classList.add('v-err');document.querySelector(`[data-i="${i}"][data-v="${d.a}"]`).classList.add('v-ok');err.push({l:d.p,a:d.a.toUpperCase(),t:d.t});}
+  });
+  done.add('1');showFB('fb1',ok,D1.length,err);upProg();tryFin();
+}
+function chk2(){
+  let ok=0,err=[];
+  D2.forEach((d,i)=>{
+    const v=sel2[i];
+    document.querySelectorAll(`[data-i="${i}"].cbtn`).forEach(b=>b.classList.remove('c-ok','c-err','c-miss'));
+    if(v===d.a){ok++;document.querySelector(`[data-i="${i}"][data-v="${v}"]`).classList.add('c-ok');}
+    else{if(v)document.querySelector(`[data-i="${i}"][data-v="${v}"]`).classList.add('c-err');document.querySelector(`[data-i="${i}"][data-v="${d.a}"]`).classList.add('c-miss');err.push({l:`#${i+1} — ${d.pre}…`,a:d.a.toUpperCase(),t:d.t});}
+  });
+  done.add('2');showFB('fb2',ok,D2.length,err);upProg();tryFin();
+}
+function chk3(){
+  let ok=0,err=[];
+  D3.forEach((d,i)=>{
+    const el=document.getElementById(`g${i}`);
+    const v=el.value.trim().toLowerCase();
+    el.classList.remove('g-ok','g-err');
+    if(v===d.a.toLowerCase()){ok++;el.classList.add('g-ok');}
+    else{el.classList.add('g-err');err.push({l:`Gap ${i+1}`,a:d.a.toUpperCase(),t:d.t});}
+  });
+  done.add('3');showFB('fb3',ok,D3.length,err);upProg();tryFin();
+}
+function chk4(){
+  let ok=0,err=[];
+  D4.forEach((d,i)=>{
+    const el=document.getElementById(`c${i}`);
+    const v=el.value.trim().toLowerCase().replace(/[.,!?]+$/,'');
+    const a=d.c.toLowerCase().replace(/[.,!?]+$/,'');
+    el.classList.remove('c-ok','c-err');
+    const match=v===a||(d.ew===null&&v.length>4);
+    if(match){ok++;el.classList.add('c-ok');}
+    else if(v.length===0){err.push({l:`Sentence ${i+1}`,a:d.c,t:d.t});}
+    else{const kw=(d.c.split(' ')[3]||'').toLowerCase();if(kw&&v.includes(kw)){ok++;el.classList.add('c-ok');}else{el.classList.add('c-err');err.push({l:`Sentence ${i+1}`,a:d.c,t:d.t});}}
+  });
+  done.add('4');showFB('fb4',ok,D4.length,err);upProg();tryFin();
+}
+function chk5(){
+  let ok=0,err=[];
+  D5.forEach((d,i)=>{
+    const ch=document.querySelector(`.spchip[data-idx="${i}"]`);
+    if(!ch){err.push({l:d.w,a:d.a.toUpperCase(),t:''});return;}
+    ch.classList.remove('p-ok','p-err');
+    if(ch.dataset.col===d.a){ok++;ch.classList.add('p-ok');}
+    else{ch.classList.add('p-err');err.push({l:d.w,a:d.a.toUpperCase(),t:''});}
+  });
+  done.add('5');showFB('fb5',ok,D5.length,err);upProg();tryFin();
+}
+function tryFin(){
+  if(done.size<5)return;
+  const f=document.getElementById('fin'); f.style.display='block';
+  document.getElementById('finN').innerHTML=`5<sub>/5</sub>`;
+  document.getElementById('finM').textContent='Perfect. Молодець.';
+  f.scrollIntoView({behavior:'smooth'});
+}
+
+R1();R2();R3();R4();R5();
+</script>
+</body>
+</html>
